@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gothic Skincare Oracle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Karla:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --rojo-sangre: #7a0b0b;
+            --rojo-oscuro: #4a0505;
+            --texto-claro: #e0e0e0;
+            --texto-oscuro: #b0b0b0;
+            --fondo-contenedor: rgba(18, 18, 18, 0.85);
+            --borde: rgba(122, 11, 11, 0.4);
+            --input-bg: rgba(0, 0, 0, 0.6);
+            --bg-notion: transparent;
+        }
+
+        /* Detección automática del Modo Oscuro de Notion */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-notion: #191919;
+            }
+        }
+
+        body {
+            background-color: var(--bg-notion);
+            color: var(--texto-claro);
+            font-family: 'Karla', sans-serif;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            align-items: center;
+        }
+        
+        .oracle-container {
+            background: var(--fondo-contenedor);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            padding: 25px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .oracle-container::before {
+            content: ''; position: absolute; top:0; left:0; right:0; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--rojo-sangre), transparent);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            color: #8A333A;
+            text-align: center;
+            font-size: 26px;
+            margin: 0 0 5px 0;
+            text-shadow: 1px 1px 4px #000;
+        }
+        .subtitle {
+            text-align: center;
+            font-style: italic;
+            color: var(--texto-oscuro);
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            color: #8A333A;
+            margin: 18px 0 8px 0;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            background: var(--input-bg);
+            color: var(--texto-claro);
+            font-family: inherit;
+            outline: none;
+            transition: border 0.3s ease;
+        }
+        select:focus, textarea:focus {
+            border-color: var(--rojo-sangre);
+        }
+        select option {
+            background-color: #111;
+            color: var(--texto-claro);
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 4px 0;
+            transition: color 0.3s;
+        }
+        .check-item:hover { color: #fff; }
+        .check-item input[type="checkbox"] {
+            accent-color: var(--rojo-sangre);
+            width: 16px; height: 16px; cursor: pointer;
+        }
+
+        .btn {
+            width: 100%;
+            background-color: var(--rojo-sangre);
+            color: #fff;
+            border: 1px solid #222;
+            padding: 15px;
+            border-radius: 30px;
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+        .btn:hover { 
+            background-color: var(--rojo-oscuro); 
+            transform: translateY(-2px); 
+            border-color: #000;
+        }
+        
+        .time-btn {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #333;
+            color: var(--texto-claro);
+            font-size: 15px;
+            padding: 12px;
+            flex: 1;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .time-btn.active {
+            background: var(--rojo-sangre);
+            border-color: var(--rojo-sangre);
+            color: white;
+            box-shadow: 0 0 10px rgba(122, 11, 11, 0.4);
+        }
+
+        .analyzing {
+            display: none; text-align: center; margin: 20px 0;
+            font-style: italic; color: #8A333A;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+        
+        .result-card {
+            margin-top: 25px; 
+            background: rgba(10, 10, 10, 0.9); 
+            border: 1px dashed var(--borde);
+            border-radius: 12px; 
+            padding: 22px; 
+            display: none; opacity: 0;
+            transform: translateY(15px); transition: all 0.6s ease;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+        .result-card.show { display: block; opacity: 1; transform: translateY(0); }
+        .section { margin-bottom: 20px; }
+        .section h3 { color: #8A333A; margin: 0 0 10px 0; font-size: 16px; border-bottom: 1px solid #333; padding-bottom: 5px;}
+        .section p, .section ul { color: var(--texto-claro); }
+        
+        .tip { 
+            font-style: italic; 
+            background: rgba(0,0,0,0.5); 
+            padding: 14px; 
+            border-radius: 8px; 
+            border-left: 2px solid var(--rojo-sangre);
+            color: var(--texto-oscuro);
+        }
+    </style>
+</head>
+<body>
+    <div class="oracle-container">
+        <h1>Skincare Oracle</h1>
+        <div class="subtitle">El Oráculo revela el ritual que tu piel necesita hoy</div>
+
+        <label>Naturaleza de tu piel</label>
+        <select id="skinType">
+            <option value="normal">Normal / Equilibrada</option>
+            <option value="seca">Seca / Árida</option>
+            <option value="grasa">Grasa / Oleosa</option>
+            <option value="mixta">Mixta / Dual</option>
+            <option value="sensible">Sensible / Reactiva</option>
+        </select>
+
+        <label>Manifiestos en la piel hoy (elige varios)</label>
+        <div class="checkbox-group" id="conditions"></div>
+
+        <label>Momento del Ritual</label>
+        <div style="display:flex; gap:10px; margin-bottom:20px;">
+            <button onclick="setTime('am')" id="btn-am" class="time-btn active">🌅 Alba</button>
+            <button onclick="setTime('pm')" id="btn-pm" class="time-btn">🦇 Noche</button>
+        </div>
+
+        <button class="btn" onclick="generarRutina()">🔮 Invocar Ritual Personalizado</button>
+
+        <div id="loading" class="analyzing">✨ Consultando a los espíritus de la piel...</div>
+        
+        <div id="resultCard" class="result-card">
+            <div id="resultContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentTime = 'am';
+        
+        // Emojis y descripciones con temática oscura/gótica
+        const conditionsList = [
+            {emoji:"🕸️", text:"Deshidratada"},
+            {emoji:"🪔", text:"Muy grasa"},
+            {emoji:"🩸", text:"Con brotes"},
+            {emoji:"🔥", text:"Irritada"},
+            {emoji:"🥀", text:"Sensible"},
+            {emoji:"🌑", text:"Opaca"},
+            {emoji:"🏮", text:"Con rojeces"},
+            {emoji:"⛓️", text:"Tirante"},
+            {emoji:"🍂", text:"Descamación"},
+            {emoji:"🦇", text:"Textura irregular"},
+            {emoji:"👁️", text:"Poros visibles"},
+            {emoji:"🖤", text:"Puntos negros"},
+            {emoji:"🦴", text:"Puntos blancos"},
+            {emoji:"🌘", text:"Manchas"},
+            {emoji:"🕰️", text:"Post-acné"},
+            {emoji:"✨", text:"En equilibrio"}
+        ];
+
+        // Crear checkboxes
+        function createConditions() {
+            const container = document.getElementById('conditions');
+            container.innerHTML = conditionsList.map((item, i) => `
+                <label class="check-item">
+                    <input type="checkbox" id="cond${i}" value="${item.text.toLowerCase()}">
+                    <span>${item.emoji} ${item.text}</span>
+                </label>
+            `).join('');
+        }
+
+        function setTime(time) {
+            currentTime = time;
+            document.getElementById('btn-am').classList.toggle('active', time === 'am');
+            document.getElementById('btn-pm').classList.toggle('active', time === 'pm');
+        }
+
+        function generarRutina() {
+            const type = document.getElementById('skinType').value;
+            const selectedConditions = Array.from(document.querySelectorAll('#conditions input:checked')).map(el => el.value);
+            
+            if (selectedConditions.length === 0) {
+                alert("Por favor selecciona al menos un estado de tu piel para que el Oráculo pueda leerte 🦇");
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultCard').classList.remove('show');
+
+            setTimeout(() => {
+                const result = crearRecomendacion(type, selectedConditions, currentTime);
+                document.getElementById('resultContent').innerHTML = result;
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('resultCard').classList.add('show');
+            }, 1600); // Ligeramente más lento para el efecto místico
+        }
+
+        function crearRecomendacion(tipo, condiciones, momento) {
+            let rutinaHTML = '';
+            let activos = [];
+            let evitar = [];
+            let objetivo = '';
+            let tip = '';
+
+            // Lógica combinada
+            if (tipo === 'grasa' || condiciones.some(c => c.includes('grasa') || c.includes('brotes') || c.includes('poros'))) {
+                rutinaHTML += `<li>🫧 Elixir limpiador purificante o en gel</li>`;
+                rutinaHTML += `<li>✨ Esencia de niacinamida</li>`;
+                rutinaHTML += `<li>🎯 Poción localizada para imperfecciones (BHA)</li>`;
+                rutinaHTML += `<li>🧴 Hidratante en gel (oil-free)</li>`;
+                if (momento === 'am') rutinaHTML += `<li>🌅 Escudo solar de toque seco</li>`;
+                activos.push("Niacinamida", "Ácido salicílico (BHA)", "Zinc");
+                evitar.push("Aceites pesados y densos", "Exfoliantes físicos agresivos");
+                objetivo = "Controlar el sebo y purificar los poros en la oscuridad";
+                tip = "Incluso la piel grasa necesita hidratación. No la seques en exceso, o producirá más sebo para defenderse.";
+            } 
+            else if (tipo === 'seca' || condiciones.some(c => c.includes('deshidratada') || c.includes('tirante') || c.includes('descamación'))) {
+                rutinaHTML += `<li>🧴 Limpiador cremoso, leche o bálsamo</li>`;
+                rutinaHTML += `<li>💧 Esencia profunda de ácido hialurónico</li>`;
+                rutinaHTML += `<li>🧴 Crema rica en ceramidas para sellar</li>`;
+                if (momento === 'pm') rutinaHTML += `<li>🩸 Unas gotas de aceite facial (último paso)</li>`;
+                if (momento === 'am') rutinaHTML += `<li>🌅 Escudo solar hidratante</li>`;
+                activos.push("Ácido hialurónico", "Ceramidas", "Escualano");
+                evitar.push("Alcoholes secantes", "Ácidos fuertes (AHA/BHA en altas dosis)");
+                objetivo = "Restaurar la barrera y saciar la sed de tu piel";
+                tip = "Aplica tus elixires hidratantes sobre la piel ligeramente húmeda para atrapar la humedad profundamente.";
+            } 
+            else if (tipo === 'sensible' || condiciones.some(c => c.includes('irritada') || c.includes('rojeces') || c.includes('sensible'))) {
+                rutinaHTML += `<li>🌸 Limpiador ultra suave y respetuoso</li>`;
+                rutinaHTML += `<li>💧 Sérum calmante con centella asiática</li>`;
+                rutinaHTML += `<li>🧴 Crema reparadora tipo cica</li>`;
+                if (momento === 'am') rutinaHTML += `<li>🌅 Escudo solar 100% mineral</li>`;
+                activos.push("Centella asiática", "Ceramidas", "Pantenol (B5)");
+                evitar.push("Retinol", "Vitamina C pura (Ácido L-ascórbico)", "Fragancias y aceites esenciales");
+                objetivo = "Calmar la furia de la piel y devolverle la paz";
+                tip = "El minimalismo es tu mejor aliado hoy. Menos productos significan menos posibilidades de alterar tu barrera.";
+            } 
+            else {
+                // Mixta o Normal
+                rutinaHTML += `<li>🫧 Limpiador equilibrante</li>`;
+                rutinaHTML += `<li>✨ Sérum antioxidante o iluminador</li>`;
+                rutinaHTML += `<li>🧴 Hidratante ligera o en loción</li>`;
+                if (momento === 'am') rutinaHTML += `<li>🌅 Escudo solar invisible</li>`;
+                activos.push("Niacinamida", "Vitamina C", "Ácido hialurónico");
+                evitar.push("Fórmulas demasiado pesadas en la zona T");
+                objetivo = "Mantener el equilibrio perfecto y proteger tu aura";
+                tip = "Escucha a tu piel día a día. Tu ritual puede mutar según el clima, el estrés o las fases de la luna.";
+            }
+
+            return `
+                <div class="section">
+                    <h3>🔮 Tu Ritual Revelado (${momento === 'am' ? 'Alba' : 'Noche'})</h3>
+                    <ul style="padding-left:20px; line-height:1.8;">${rutinaHTML}</ul>
+                </div>
+                <div class="section">
+                    <h3>🎯 Propósito Mágico</h3>
+                    <p><strong>${objetivo}</strong></p>
+                </div>
+                <div class="section">
+                    <h3>🧪 Elixires Recomendados</h3>
+                    <p>${activos.map(a => `• ${a}`).join('<br>')}</p>
+                </div>
+                <div class="section">
+                    <h3>🚫 Destierra de tu Ritual</h3>
+                    <p>${evitar.map(e => `❌ ${e}`).join('<br>')}</p>
+                </div>
+                <div class="tip">
+                    🦇 <strong>La voz del Oráculo:</strong> ${tip}
+                </div>
+            `;
+        }
+
+        // Inicializar
+        window.onload = () => {
+            createConditions();
+            setTime('pm'); // Empieza en "Noche" para darle más vibra oscura al cargar
+        };
+    </script>
+</body>
+</html>
